@@ -262,6 +262,15 @@ export function newWorkspace() {
   endSession();
   change({ name: 'Untitled experiment', experimentId: null, runs: [], network: reshapeState(null, initialSpec, DEFAULT_CONFIG.seed), config: DEFAULT_CONFIG, prep: DEFAULT_PREP, dataset: initialData, error: null });
 }
+/** Replaces the workspace with a prepared experiment (used by lessons). Returns false if cancelled. */
+export function loadWorkspace(name: string, ws: Pick<AppState, 'network' | 'dataset' | 'config' | 'prep'>): boolean {
+  if (!mayDiscard()) return false;
+  endSession();
+  // dirty stays false: moving between lesson steps should not ask about discarding the untouched setup
+  set({ ...ws, name, experimentId: null, runs: [], dirty: false, error: null });
+  persist();
+  return true;
+}
 export function addRuns(runs: Run[]) { change({ runs: [...runs, ...state.runs].slice(0, 20) }); }
 export function deleteRun(id: string) { change({ runs: state.runs.filter(r => r.id !== id) }); }
 /** Loads the network, configuration and curves of a previous run. */

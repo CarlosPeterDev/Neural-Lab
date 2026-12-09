@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { setFlag } from '../learn/store';
 import { traceSample, type SampleTrace } from '../core/trace';
 import { LABELS } from '../core/types';
 import { applyScaler, encodeTarget, invertScaler } from '../data/prepare';
@@ -71,6 +72,8 @@ export function Inspect() {
   const [step, setStep] = useState(0);
   const [selection, setSelection] = useState<Selection>({ kind: 'node', layer: 1, index: 0 });
   const index = Math.min(sample, Math.max(0, s.dataset.x.length - 1));
+  // the last operation is index 2·layers + 2
+  useEffect(() => { if (step >= 2 * s.network.spec.layers.length + 2) setFlag('inspected-update'); }, [step, s.network.spec.layers.length]);
   const problem = compatibility(s.network, s.dataset, s.config.loss);
 
   const result = useMemo(() => {

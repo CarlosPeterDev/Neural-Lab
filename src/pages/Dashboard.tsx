@@ -31,6 +31,10 @@ export function Dashboard() {
         ]} />
       </Card>
       <div className="stack">
+        <Card title="New to neural networks?">
+          <p>Follow hands-on lessons from a single neuron up to Transformers.</p>
+          <a className="button" href="#/learn">Open lessons</a>
+        </Card>
         <Card title="Start from a dataset">
           <div className="chips">
             {quick.map(id => <button key={id} onClick={() => { loadGenerator(id, 300, id === 'sine' || id === 'spiral' ? 0.05 : 0.1); location.hash = '#/train'; }}>{GENERATORS[id].name}</button>)}

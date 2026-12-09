@@ -18,6 +18,17 @@ npm run preview    # serve the build
 Import the repository in Vercel. `vercel.json` already sets the build command, output directory,
 cache headers and Content-Security-Policy. No environment variables are needed.
 
+## Learning and tutorials
+
+The lab is meant for learning, not only for trying things.
+
+- **Welcome dialog** on the first visit (stored only in this browser). Everything is reopenable from the **? Help** button at the top of every page.
+- **Guided tour** ("Tour this page" or "Full tour"): spotlights each control on every page, says what it does, and moves between pages for you. Controls that only exist in some states (for example the Momentum field) are listed with a note saying when they appear.
+- **Explain mode**: tap any button, field or chart to read what it does, without pressing it.
+- **Learn page** (`#/learn`): a how-to guide, a glossary and 13 lessons from one neuron to Transformers. Each lesson has reading, a hands-on task that is checked against the real app state, and a quiz. A lesson panel stays docked while you work on other pages. Progress is stored locally.
+
+Lesson claims are tested in `tests/lessons.test.ts` on the real engine: tasks that say "watch it fail" (one neuron on XOR, linear hidden layer on circles, overfitting) do fail, and the fixes do work. Explanations live in `src/learn/help.ts`. They are English only.
+
 ## Features
 
 - **Builder:** add, remove and reorder layers; units, activations, initialisation; edit any weight or bias;

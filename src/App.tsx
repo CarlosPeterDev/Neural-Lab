@@ -4,6 +4,11 @@ import { Builder } from './pages/Builder';
 import { Dashboard } from './pages/Dashboard';
 import { DataLab } from './pages/Data';
 import { Experiments } from './pages/Experiments';
+import { Learn } from './pages/Learn';
+import { LessonDock } from './learn/LessonDock';
+import { dismissWelcome, openLesson, startTour, useLearn } from './learn/store';
+import { fullTour, HelpMenu, TourLayer } from './learn/Tour';
+import { LESSONS } from './learn/lessons';
 import { Inspect } from './pages/Inspect';
 import { SettingsPage } from './pages/Settings';
 import { Train } from './pages/Train';
@@ -11,7 +16,7 @@ import { deleteAdvRun, loadAdvRuns, useAdv } from './state/adv';
 import { clearError, init, notify, useApp } from './state/store';
 
 const PAGES = [
-  ['', 'Dashboard', '◧'], ['builder', 'Builder', '⬡'], ['data', 'Data lab', '∴'], ['train', 'Training', '▶'],
+  ['', 'Dashboard', '◧'], ['learn', 'Learn', '✎'], ['builder', 'Builder', '⬡'], ['data', 'Data lab', '∴'], ['train', 'Training', '▶'],
   ['inspect', 'Inspector', '⌕'], ['experiments', 'Experiments', '⇄'], ['architectures', 'CNN · RNN · Transformer', '▦'], ['settings', 'Settings', '⚙'],
 ] as const;
 const PRIMARY = ['', 'builder', 'data', 'train'];
@@ -30,6 +35,7 @@ class Boundary extends Component<{ children: ReactNode }, { error: Error | null 
 export function App() {
   const s = useApp();
   const adv = useAdv();
+  const learn = useLearn();
   const [page, setPage] = useState(route);
   const [more, setMore] = useState(false);
   useEffect(() => {
@@ -59,12 +65,14 @@ export function App() {
           <h1>{current[1]}</h1>
           <span className="muted ellipsis">{s.name}{s.dirty ? ' · unsaved' : ''}</span>
           {s.status === 'running' && current[0] !== 'train' && <a className="badge live" href="#/train">training…</a>}
+          <HelpMenu route={current[0]} />
         </header>
         {s.error && <div className="alert" role="alert"><span>{s.error}</span><button onClick={clearError} aria-label="Dismiss error">✕</button></div>}
         {s.notice && <div className="toast" role="status">{s.notice}</div>}
         {!s.loaded ? <p>Loading…</p> : (
           <Boundary key={current[0]}>
             {current[0] === '' && <Dashboard />}
+            {current[0] === 'learn' && <Learn />}
             {current[0] === 'builder' && <Builder />}
             {current[0] === 'data' && <DataLab />}
             {current[0] === 'train' && <Train />}
@@ -75,6 +83,20 @@ export function App() {
           </Boundary>
         )}
       </main>
+      {s.loaded && <LessonDock />}
+      {s.loaded && <TourLayer route={current[0]} />}
+      {s.loaded && learn.welcome && (
+        <div className="welcome-back">
+          <div className="welcome" role="dialog" aria-modal="true" aria-label="Welcome">
+            <h2>Welcome to the Neural Network Laboratory</h2>
+            <p>Here you build and train real neural networks, and look inside them. New to this? Start with a lesson: you learn by doing, and your work is checked.</p>
+            <button className="primary" onClick={() => { location.hash = '#/learn'; openLesson(LESSONS[0].id); }}>Learn from the beginning</button>
+            <button onClick={() => startTour(fullTour())}>Show me around (full tour)</button>
+            <button onClick={dismissWelcome}>I’ll explore on my own</button>
+            <p className="muted">All of this stays available under “? Help”.</p>
+          </div>
+        </div>
+      )}
       <nav className="tabbar" aria-label="Mobile">
         {PAGES.filter(p => PRIMARY.includes(p[0])).map(link)}
         <button aria-expanded={more} className={!PRIMARY.includes(current[0]) ? 'active' : ''} onClick={() => setMore(!more)}><span aria-hidden>⋯</span>More</button>
